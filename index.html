@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FINDS - Futuristic Simulator</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+        
+        /* Custom CSS & Futuristic Effects */
+        body { 
+            -webkit-tap-highlight-color: transparent; 
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #020305;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #0891b210 0%, transparent 60%),
+                linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, .015) 25%, rgba(255, 255, 255, .015) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .015) 75%, rgba(255, 255, 255, .015) 76%, transparent 77%, transparent), 
+                linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, .015) 25%, rgba(255, 255, 255, .015) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .015) 75%, rgba(255, 255, 255, .015) 76%, transparent 77%, transparent);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            overscroll-behavior-y: none;
+            overflow-x: hidden;
+        }
+        
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .perspective-1200 { perspective: 1200px; }
+        .origin-left { transform-origin: left; }
+        .ease-bounce { transition-timing-function: cubic-bezier(0.68, -0.55, 0.26, 1.55); }
+        
+        /* Cyber Neon Shadows */
+        .neon-blue { box-shadow: 0 0 15px rgba(6, 182, 212, 0.5), inset 0 0 20px rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.8); }
+        .neon-red { box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), inset 0 0 30px rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 1); }
+        .neon-orange { box-shadow: 0 0 25px rgba(249, 115, 22, 0.6), inset 0 0 20px rgba(249, 115, 22, 0.2); border-color: rgba(249, 115, 22, 0.7); }
+        .neon-emerald { box-shadow: 0 0 20px rgba(16, 185, 129, 0.4), inset 0 0 20px rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.6); }
+
+        .glass-panel {
+            background: rgba(8, 12, 18, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Glitch Effect untuk Title Intro */
+        .glitch-text { position: relative; }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; opacity: 0.8;
+        }
+        .glitch-text::before {
+            left: 2px; text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px; text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 86px, 0); }
+            5% { clip: rect(61px, 9999px, 15px, 0); }
+            10% { clip: rect(98px, 9999px, 80px, 0); }
+            15% { clip: rect(21px, 9999px, 99px, 0); }
+            20% { clip: rect(8px, 9999px, 33px, 0); }
+            100% { clip: rect(10px, 9999px, 86px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            5% { clip: rect(4px, 9999px, 55px, 0); }
+            10% { clip: rect(82px, 9999px, 20px, 0); }
+            15% { clip: rect(31px, 9999px, 9px, 0); }
+            20% { clip: rect(60px, 9999px, 44px, 0); }
+            100% { clip: rect(65px, 9999px, 100px, 0); }
+        }
+
+        /* Laser Sweep Scanner for Door */
+        @keyframes scanner-sweep {
+            0%, 100% { top: 5%; opacity: 0; }
+            10%, 90% { opacity: 1; }
+            50% { top: 90%; }
+        }
+        .animate-scanner { animation: scanner-sweep 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="text-white min-h-screen selection:bg-cyan-500/30">
+
+    <!-- ========================================= -->
+    <!-- INTRO / BOOT SCREEN (AUDIO UNLOCKER)      -->
+    <!-- ========================================= -->
+    <!-- Tambahan padding p-4 & p-2 agar elemen tidak terpotong tepi layar -->
+    <div id="intro-screen" class="fixed inset-0 z-50 bg-[#020305] flex flex-col items-center justify-center transition-transform duration-1000 ease-[cubic-bezier(0.85,0,0.15,1)] p-4">
+        
+        <!-- Background Effects -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.15)_0%,transparent_60%)]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.6)_50%)] bg-[length:100%_4px] pointer-events-none opacity-40"></div>
+        
+        <!-- Main Headers (Ukuran slightly dipertajam agar tidak makan tempat) -->
+        <h1 class="font-orbitron text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-cyan-300 via-blue-500 to-indigo-700 drop-shadow-[0_0_25px_rgba(6,182,212,0.6)] mb-1 glitch-text tracking-tighter" data-text="FINDS">FINDS</h1>
+        <p class="text-cyan-400 font-bold tracking-[0.2em] md:tracking-[0.4em] text-[10px] md:text-sm mb-6 uppercase text-center px-4 drop-shadow-[0_0_8px_rgba(6,182,212,1)]">System Activation Required</p>
+        
+        <!-- Creators Card (FIXED: Dijamin Tampil & Rapi) -->
+        <div class="bg-[#05080f]/90 border border-cyan-500/60 rounded-xl px-6 py-4 mb-10 md:mb-12 relative overflow-hidden text-center max-w-[95%] md:max-w-[80%] shadow-[0_0_20px_rgba(6,182,212,0.2)] z-10">
+            <h3 class="text-cyan-400 text-[9px] md:text-[11px] tracking-[0.3em] mb-2 font-orbitron font-bold drop-shadow-[0_0_5px_currentColor] uppercase">SYSTEM ARCHITECTS</h3>
+            <div class="text-white font-black tracking-widest text-[11px] md:text-sm md:text-base leading-relaxed md:leading-normal">
+                ABDULLAH GIBRAN <span class="text-cyan-600 mx-1.5 hidden md:inline">|</span><br class="md:hidden">
+                <span class="text-cyan-600 mx-1.5 md:hidden"> </span>
+                ANANTA DEVA <span class="text-cyan-600 mx-1.5 hidden md:inline">|</span><br class="md:hidden">
+                <span class="text-cyan-600 mx-1.5 md:hidden"> </span>
+                ARFIN MAULANA
+            </div>
+        </div>
+
+        <!-- Interactive Shifter (Diperpendek agar muat di semua layar HP) -->
+        <div class="relative flex items-center gap-6 md:gap-10 mt-2 z-10">
+            
+            <!-- Shifter Instruction (Lebih rapat ke tuas) -->
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+                <span class="bg-cyan-950/90 border border-cyan-400 text-cyan-50 text-[9px] md:text-[11px] font-black px-3 py-1 rounded-full whitespace-nowrap tracking-[0.1em] shadow-[0_0_15px_rgba(6,182,212,0.6)] animate-pulse uppercase">
+                    SHIFT TO [ D ] TO START
+                </span>
+                <div class="w-0.5 h-4 bg-gradient-to-b from-cyan-400 to-transparent mt-1"></div>
+                <div class="w-2.5 h-2.5 border-r-2 border-b-2 border-cyan-400 transform rotate-45 animate-bounce"></div>
+            </div>
+
+            <!-- Labels Transmisi -->
+            <div class="flex flex-col justify-between h-44 md:h-52 text-slate-600 font-orbitron font-bold text-2xl md:text-3xl tracking-widest relative">
+                <span class="text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.9)] transition-all scale-110" id="lbl-P">P</span>
+                <span class="transition-all" id="lbl-R">R</span>
+                <span class="transition-all" id="lbl-N">N</span>
+                <span class="text-emerald-500 opacity-20 cursor-pointer hover:opacity-100 transition-all drop-shadow-[0_0_12px_rgba(16,185,129,0.9)]" id="lbl-D" onclick="forceEngageDrive()">D</span>
+            </div>
+            
+            <!-- Shifter Track -->
+            <div class="w-6 md:w-8 h-44 md:h-52 bg-[#050608] border-2 border-slate-700 rounded-full shadow-[inset_0_0_25px_rgba(0,0,0,1)] relative flex justify-center">
+                <div class="absolute w-1.5 h-full bg-black rounded-full shadow-[inset_0_0_2px_rgba(255,255,255,0.1)]"></div>
+                <!-- Knob (Draggable) -->
+                <div id="intro-knob" class="absolute top-0 w-16 md:w-20 h-12 md:h-14 bg-gradient-to-b from-slate-200 to-slate-500 rounded-xl border-y-2 border-slate-100 shadow-[0_10px_20px_rgba(0,0,0,0.9),inset_0_2px_4px_rgba(255,255,255,0.9)] cursor-grab flex flex-col items-center justify-center touch-none transition-transform duration-100 z-10">
+                    <div class="w-10 md:w-12 h-1 bg-slate-800 rounded-full mb-1 opacity-70 shadow-inner"></div>
+                    <div class="w-10 md:w-12 h-1 bg-slate-800 rounded-full opacity-70 shadow-inner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MAIN DASHBOARD APP                        -->
+    <!-- ========================================= -->
+    <div id="main-app" class="max-w-7xl mx-auto space-y-6 md:space-y-8 relative z-10 p-4 md:p-8 opacity-0 transition-opacity duration-1000 hidden">
+        
+        <!-- HEADER KECIL MAIN APP -->
+        <div class="text-center space-y-1 relative mb-2 md:mb-6">
+            <h1 class="font-orbitron text-3xl md:text-4xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-400 drop-shadow-[0_0_10px_rgba(34,211,238,0.4)]">
+                FINDS
+            </h1>
+            <p class="text-cyan-400/80 font-bold tracking-[0.3em] uppercase text-[10px]">Future Intelligent Notification & Detection System</p>
+        </div>
+
+        <!-- PANEL STATUS GLOBAL (MAIN HUD) & LED STROBE -->
+        <div class="flex flex-col md:flex-row gap-4 md:gap-6">
+            
+            <!-- Status Panel Utama -->
+            <div id="panel-global" class="flex-1 glass-panel p-5 md:p-8 rounded-3xl border-2 transition-all duration-500 flex flex-col lg:flex-row items-center justify-between relative overflow-hidden neon-emerald">
+                <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.3)_50%)] bg-[length:100%_4px] pointer-events-none opacity-60"></div>
+                <div id="panel-pulse" class="absolute inset-0 bg-red-600/20 animate-pulse pointer-events-none hidden"></div>
+
+                <div class="flex items-center gap-4 md:gap-6 z-10 text-center md:text-left mb-6 lg:mb-0 w-full flex-col md:flex-row">
+                    <div id="status-icon-container" class="p-4 md:p-5 rounded-2xl bg-emerald-950 border border-emerald-500/50 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)] relative">
+                        <div class="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-inherit"></div>
+                        <div class="absolute -top-1 -right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-inherit"></div>
+                        <div class="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-inherit"></div>
+                        <div class="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-inherit"></div>
+
+                        <svg id="icon-bahaya" class="hidden w-12 h-12 md:w-16 md:h-16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        <svg id="icon-timeout" class="hidden w-12 h-12 md:w-16 md:h-16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        <svg id="icon-aman" class="w-12 h-12 md:w-16 md:h-16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+
+                    <div class="flex-1 px-2 md:px-0">
+                        <h2 id="status-title" class="font-orbitron text-3xl md:text-5xl font-black tracking-widest text-emerald-400 drop-shadow-[0_0_15px_currentColor]">
+                            SYSTEM SECURE
+                        </h2>
+                        <p id="status-desc" class="text-neutral-300 text-[11px] md:text-sm mt-2 tracking-[0.1em] uppercase font-bold bg-black/40 inline-block px-3 py-1 rounded-md border border-white/5">
+                            STATUS NORMAL. NO ANOMALY DETECTED.
+                        </p>
+                    </div>
+                </div>
+                
+                <div id="timeout-box" class="z-10 bg-[#0a0505] px-10 py-4 rounded-2xl border-2 border-red-500 hidden flex-col items-center shadow-[0_0_40px_rgba(239,68,68,0.6)] w-full lg:w-auto mt-4 lg:mt-0">
+                    <span id="sisa-waktu" class="font-orbitron text-7xl font-black text-red-500 tabular-nums leading-none drop-shadow-[0_0_10px_currentColor]">10</span>
+                    <span class="text-[10px] md:text-xs text-red-400 uppercase font-black tracking-[0.3em] mt-2">Timeout Sequence</span>
+                </div>
+            </div>
+
+            <!-- HARDWARE LED STROBE (TERPISAH SEPENUHNYA DARI IGNITION) -->
+            <div id="strobe-module" class="glass-panel p-4 md:p-6 rounded-3xl border-2 border-slate-800 flex flex-row md:flex-col items-center justify-center shadow-inner relative min-w-[140px] md:min-w-[180px] transition-all duration-500 gap-4 md:gap-0">
+                <div id="led-fisik" class="w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-slate-700 bg-[#050505] relative flex items-center justify-center transition-all duration-300 shadow-[inset_0_0_20px_rgba(0,0,0,1)]">
+                    <div id="led-core" class="absolute inset-2.5 rounded-full bg-slate-800 transition-colors"></div>
+                    <div id="led-flare" class="absolute w-[250%] h-[250%] rounded-full blur-[25px] bg-red-600 opacity-0 transition-opacity pointer-events-none"></div>
+                </div>
+                <div class="flex flex-col items-center mt-0 md:mt-4">
+                    <span id="strobe-text" class="text-[10px] md:text-xs text-slate-500 font-orbitron font-bold tracking-[0.2em] transition-colors duration-300 text-center">ALARM<br class="hidden md:block"> STROBE</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AREA MINIATUR (RESPONSIVE GRID) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            
+            <!-- 1. KOMPARTEMEN TENGAH (SENSOR BARANG) -->
+            <div class="glass-panel rounded-3xl p-6 md:p-8 border border-slate-800 flex flex-col items-center relative group hover:border-cyan-500/50 transition-colors h-full">
+                <div class="absolute top-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent"></div>
+                <h3 class="text-cyan-500 font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase mb-8 flex items-center gap-2 font-orbitron w-full justify-center">
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full animate-pulse"></span> 01. CENTER CONSOLE
+                </h3>
+
+                <!-- Wadah Console Interaktif -->
+                <div class="relative w-full max-w-[180px] md:max-w-[200px] aspect-[3/4] flex flex-col items-center justify-center cursor-pointer group" onclick="toggleBarang()">
+                    <div class="absolute inset-0 bg-[#0a0c0f] rounded-[2rem] border-2 border-slate-700 shadow-[inset_0_0_40px_rgba(0,0,0,0.9),0_15px_25px_rgba(0,0,0,0.5)] flex flex-col items-center justify-center py-4">
+                        
+                        <!-- Panel Transmisi -->
+                        <div class="w-16 md:w-20 h-20 md:h-[88px] bg-[#14161a] rounded-xl border border-slate-600 shadow-[inset_0_4px_10px_rgba(0,0,0,0.8)] flex justify-center items-center relative mb-6">
+                            <div class="w-2 h-12 md:h-16 bg-black rounded-full shadow-[inset_0_2px_5px_rgba(255,255,255,0.1)]"></div>
+                            <div class="absolute top-2 w-7 md:w-8 h-8 md:h-10 rounded-t-xl rounded-b-md bg-gradient-to-b from-slate-300 to-slate-600 shadow-lg border border-slate-400 group-hover:-translate-y-1 transition-transform"></div>
+                        </div>
+
+                        <!-- Cup Holder & Scanner -->
+                        <div class="w-20 md:w-24 h-20 md:h-24 rounded-full border-4 border-[#050608] flex justify-center items-center relative overflow-hidden transition-all duration-300 shadow-[inset_0_20px_30px_rgba(0,0,0,1)] bg-[#020305]">
+                            <!-- Holographic Scanner Ring -->
+                            <svg id="scan-ring" class="absolute inset-0 w-full h-full text-cyan-400 opacity-0 transition-opacity duration-500" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="10 15" stroke-linecap="round" class="origin-center animate-[spin_4s_linear_infinite]"/>
+                                <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="30 40" class="origin-center animate-[spin_3s_linear_infinite_reverse]"/>
+                            </svg>
+                            <div id="sensor-ring" class="absolute inset-0 rounded-full border-2 border-transparent transition-all duration-500"></div>
+                            <span class="text-[7px] md:text-[8px] text-slate-700 font-bold tracking-widest absolute bottom-2 z-0">LOAD SENSOR</span>
+                        </div>
+                    </div>
+
+                    <!-- Botol Minum Cyberpunk -->
+                    <div id="botol-anim" class="absolute bottom-4 md:bottom-5 transition-all duration-500 ease-bounce -translate-y-24 opacity-0 scale-50 drop-shadow-[0_15px_20px_rgba(0,0,0,0.9)] z-10 w-10 md:w-12 h-auto">
+                        <svg viewBox="0 0 46 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <rect x="13" y="2" width="20" height="8" rx="2" fill="#334155" stroke="#0ea5e9" stroke-width="1"/>
+                            <rect x="15" y="0" width="16" height="3" rx="1" fill="#0ea5e9"/>
+                            <path d="M9 15C9 15 5 25 5 40V70C5 75.5228 9.47715 80 15 80H31C36.5228 80 41 75.5228 41 70V40C41 25 37 15 37 15H9Z" fill="#0f172a" stroke="#0ea5e9" stroke-width="2"/>
+                            <path d="M7 40V70C7 74.4183 10.5817 78 15 78H31C35.4183 78 39 74.4183 39 70V40C39 40 33 38 23 40C13 42 7 40 7 40Z" fill="url(#gradBotolNeon)"/>
+                            <line x1="12" y1="25" x2="34" y2="25" stroke="#334155" stroke-width="2"/>
+                            <line x1="12" y1="30" x2="34" y2="30" stroke="#334155" stroke-width="2"/>
+                            <defs>
+                                <linearGradient id="gradBotolNeon" x1="23" y1="40" x2="23" y2="80" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0ea5e9" stop-opacity="0.9"/>
+                                    <stop offset="1" stop-color="#0284c7" stop-opacity="0.4"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+
+                <div id="barang-label" class="mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border bg-[#050505] border-slate-800 text-slate-500 w-full text-center uppercase">
+                    COMPARTMENT: EMPTY
+                </div>
+            </div>
+
+            <!-- 2. KUNCI KONTAK (IGNITION DASHBOARD) ALIGNED -->
+            <div class="glass-panel rounded-3xl p-6 md:p-8 border border-slate-800 flex flex-col items-center relative group hover:border-emerald-500/50 transition-colors h-full">
+                <div class="absolute top-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+                <h3 class="text-emerald-500 font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase mb-8 flex items-center gap-2 font-orbitron w-full justify-center">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> 02. IGNITION SYS
+                </h3>
+
+                <div class="flex-1 w-full flex flex-col items-center justify-center gap-8 relative min-h-[160px]">
+                    
+                    <!-- Lubang Kunci Sci-Fi (Realistic Rotation) -->
+                    <div class="relative w-36 h-36 md:w-44 md:h-44 bg-[#080a0c] rounded-full border-4 border-slate-800 shadow-[inset_0_0_40px_rgba(0,0,0,1),0_0_20px_rgba(16,185,129,0.05)] flex justify-center items-center cursor-pointer group" onclick="toggleMesin()">
+                        <div class="absolute inset-2 md:inset-3 border border-slate-800 rounded-full border-dashed"></div>
+                        
+                        <!-- Align Label OFF di Atas (0deg) & ON di Kanan (90deg) -->
+                        <span id="lbl-ign-off" class="absolute top-2 md:top-3 left-1/2 -translate-x-1/2 text-[10px] md:text-xs font-bold text-slate-600 tracking-wider transition-colors duration-300">OFF</span>
+                        <span id="lbl-ign-on" class="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-[10px] md:text-xs font-bold text-emerald-500 drop-shadow-[0_0_5px_currentColor] tracking-wider transition-colors duration-300">ACC/ON</span>
+
+                        <!-- Engine Core Glow (Saat ON) -->
+                        <div id="ign-glow" class="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.3)_0%,transparent_60%)] opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+
+                        <!-- Slot Kunci (0° OFF, 90° ON) -->
+                        <div id="kunci-slot" class="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-[#1a1d24] bg-[#0f1115] relative transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex justify-center items-center shadow-[0_5px_15px_rgba(0,0,0,0.8)] z-10" style="transform: rotate(90deg);">
+                            <!-- Lubang (Vertikal) -->
+                            <div class="w-1.5 h-10 md:h-12 bg-black border border-slate-800 rounded-full shadow-[inset_0_0_5px_rgba(255,255,255,0.1)] absolute"></div>
+                            
+                            <!-- Anak Kunci (Diselaraskan dengan lubang vertikal) -->
+                            <div class="absolute bottom-1/2 left-1/2 -translate-x-1/2 translate-y-3 z-20 w-5 md:w-6 h-auto">
+                                <svg viewBox="0 0 24 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-[0_5px_10px_rgba(0,0,0,0.9)] transition-all">
+                                    <path d="M12 2L18 8V20H6V8L12 2Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                                    <circle cx="12" cy="12" r="3" fill="#10b981" id="kunci-indikator" class="animate-pulse transition-colors"/>
+                                    <path d="M10 20H14V55L12 60L10 55V20Z" fill="#64748b"/>
+                                    <path d="M14 30H18V33H14V30Z" fill="#475569"/>
+                                    <path d="M14 40H17V43H14V40Z" fill="#475569"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mesin-label" class="mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border w-full text-center neon-emerald bg-emerald-950/30 text-emerald-400 uppercase">
+                    ENGINE: ONLINE
+                </div>
+            </div>
+
+            <!-- 3. PINTU MOBIL (CABIN DOOR) -->
+            <div class="glass-panel rounded-3xl p-6 md:p-8 border border-slate-800 flex flex-col items-center shadow-inner relative group hover:border-orange-500/50 transition-colors h-full sm:col-span-2 lg:col-span-1">
+                <div class="absolute top-0 w-full h-1 bg-gradient-to-r from-transparent via-orange-500/50 to-transparent"></div>
+                <h3 class="text-orange-500 font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase mb-8 flex items-center gap-2 font-orbitron w-full justify-center">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span> 03. CABIN DOOR
+                </h3>
+                
+                <div class="relative w-36 md:w-44 aspect-[2/3] perspective-1200 cursor-pointer max-h-[256px]" onclick="togglePintu()">
+                    <div class="absolute inset-0 bg-[#020305] border border-slate-800 rounded-xl rounded-tr-[3rem] overflow-hidden flex items-center justify-center shadow-[inset_0_0_20px_rgba(0,0,0,1)]">
+                        <div class="w-full h-full opacity-20 bg-[linear-gradient(90deg,transparent_50%,rgba(16,185,129,0.2)_50%)] bg-[length:4px_100%]"></div>
+                        <span class="absolute text-emerald-800/60 font-orbitron font-bold text-lg rotate-90 tracking-widest uppercase">CABIN</span>
+                    </div>
+
+                    <div id="pintu-body" class="absolute inset-0 bg-gradient-to-br from-[#111827] to-[#0f172a] rounded-xl rounded-tr-[3rem] border border-slate-600 shadow-[0_15px_40px_rgba(0,0,0,0.9)] transition-all duration-700 ease-in-out origin-left flex flex-col" style="transform: rotateY(0deg);">
+                        
+                        <!-- Kaca Pintu -->
+                        <div id="pintu-kaca" class="w-[85%] h-20 md:h-28 bg-emerald-950/20 mx-auto mt-2 rounded-lg rounded-tr-[2.5rem] border border-emerald-500/30 shadow-[inset_0_0_15px_rgba(16,185,129,0.1)] flex items-center justify-center overflow-hidden relative transition-colors duration-500">
+                            <!-- Laser Scanner Animasi (Saat Pintu Tertutup) -->
+                            <div id="door-scanner" class="absolute top-0 left-0 w-full h-[2px] bg-emerald-400 shadow-[0_0_15px_#10b981] animate-scanner opacity-100 transition-opacity"></div>
+                            <div id="door-warning" class="absolute inset-0 border-2 border-orange-500 opacity-0 transition-opacity duration-300 animate-pulse"></div>
+                        </div>
+                        
+                        <div class="w-full px-4 mt-4 md:mt-6 space-y-2">
+                            <div class="h-[1px] w-full bg-slate-700"></div>
+                            <div class="h-[1px] w-2/3 bg-slate-700"></div>
+                        </div>
+
+                        <!-- Gagang -->
+                        <div class="w-8 md:w-10 h-2 bg-slate-400 absolute right-3 top-[120px] md:top-[144px] rounded-full shadow-[0_0_5px_rgba(255,255,255,0.5)]"></div>
+                        
+                        <!-- Speaker Bawah -->
+                        <div class="mt-auto h-12 md:h-16 bg-[#050505] border-t border-slate-800 rounded-b-xl flex items-center px-4 relative overflow-hidden">
+                            <div class="w-8 h-8 md:w-12 md:h-12 rounded-full border border-slate-800 bg-black flex justify-center items-center shadow-inner">
+                                <div class="w-4 h-4 md:w-6 md:h-6 rounded-full border border-slate-700"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pintu-label" class="mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border bg-[#050505] border-slate-800 text-slate-500 w-full text-center uppercase">
+                    DOOR: SECURED
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PANDUAN / TERMINAL INSTRUCTION -->
+        <div class="glass-panel p-6 md:p-8 rounded-3xl border border-blue-900/30 flex flex-col md:flex-row items-start gap-4 md:gap-6 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+            <div class="p-3 bg-blue-500/10 rounded-xl shrink-0 border border-blue-500/20 hidden md:block">
+                <svg class="w-6 h-6 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <div class="w-full">
+                <h4 class="font-orbitron font-bold text-blue-400 tracking-wider mb-4 text-xs md:text-sm uppercase flex items-center gap-2 border-b border-blue-900/50 pb-2">
+                    <svg class="w-4 h-4 text-blue-400 md:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                    Simulation Protocol Guide
+                </h4>
+                <ol class="list-decimal list-inside text-xs md:text-sm text-neutral-400 space-y-3 md:space-y-2 marker:text-blue-500 font-semibold tracking-wide">
+                    <li class="pl-2">
+                        <span class="text-neutral-200">Execution Test:</span> Insert Item (Console) <span class="text-blue-600 font-black">»</span> Engine OFF (Ignition) <span class="text-blue-600 font-black">»</span> Open Door. 
+                        <br class="md:hidden"> <span class="text-red-400 bg-red-950/50 px-2 py-0.5 rounded border border-red-900 md:ml-2 mt-1 md:mt-0 inline-block shadow-[inset_0_0_5px_rgba(239,68,68,0.5)] text-[10px] md:text-xs">Result: ALARM TRIGGERED</span>
+                    </li>
+                    <li class="pl-2">
+                        <span class="text-neutral-200">Standby Test:</span> Insert Item (Console) <span class="text-blue-600 font-black">»</span> Engine OFF (Ignition) <span class="text-blue-600 font-black">»</span> Door remains Closed. 
+                        <br class="md:hidden"> <span class="text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-900 md:ml-2 mt-1 md:mt-0 inline-block shadow-[inset_0_0_5px_rgba(16,185,129,0.5)] text-[10px] md:text-xs">Result: SYSTEM SECURE</span>
+                    </li>
+                    <li class="pl-2">
+                        <span class="text-neutral-200">Timeout Protocol:</span> Let alarm run for 10s. System auto-initiates 
+                        <code class="text-orange-400 bg-black px-1.5 py-0.5 rounded border border-orange-900/50">MUTE</code> state to preserve battery integrity.
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT VANILLA -->
+    <script>
+        // ==========================================
+        // AUDIO & BOOT SEQUENCE LOGIC
+        // ==========================================
+        let audioCtx = null;
+        let isSystemStarted = false;
+
+        function playStartupSound() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc1.type = 'sawtooth'; osc2.type = 'sine';
+            
+            osc1.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc1.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.6);
+            osc2.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc2.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.6);
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+            
+            osc1.connect(gainNode); osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc1.start(audioCtx.currentTime); osc2.start(audioCtx.currentTime);
+            osc1.stop(audioCtx.currentTime + 0.8); osc2.stop(audioCtx.currentTime + 0.8);
+        }
+
+        const shifterKnob = document.getElementById('intro-knob');
+        const track = shifterKnob.parentElement;
+        let isDragging = false, startY = 0, currentY = 0;
+        
+        function getShifterMaxY() { return track.clientHeight - shifterKnob.clientHeight; }
+
+        function initiateSystem() {
+            if(isSystemStarted) return;
+            isSystemStarted = true;
+            playStartupSound();
+            
+            document.getElementById('lbl-P').classList.remove('text-red-500', 'drop-shadow-[0_0_12px_rgba(239,68,68,0.9)]', 'scale-110');
+            document.getElementById('lbl-D').classList.remove('opacity-20');
+            document.getElementById('lbl-D').classList.add('opacity-100', 'scale-110');
+            shifterKnob.className = "absolute top-0 w-16 md:w-20 h-12 md:h-14 bg-gradient-to-b from-cyan-400 to-blue-600 rounded-xl border-y-2 border-cyan-200 shadow-[0_0_30px_rgba(6,182,212,0.9)] flex flex-col items-center justify-center transition-transform duration-100 z-10";
+
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-app');
+            
+            setTimeout(() => {
+                intro.style.transform = 'translateY(-100vh)';
+                main.classList.remove('hidden');
+                requestAnimationFrame(() => { setTimeout(() => { main.style.opacity = '1'; }, 50); });
+                setTimeout(() => intro.remove(), 1000);
+            }, 600);
+        }
+
+        function forceEngageDrive() {
+            if(isSystemStarted) return;
+            shifterKnob.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            shifterKnob.style.transform = `translateY(${getShifterMaxY()}px)`;
+            setTimeout(initiateSystem, 200);
+        }
+
+        function onDragStart(e) {
+            if (isSystemStarted) return;
+            isDragging = true;
+            shifterKnob.style.transition = 'none';
+            shifterKnob.style.cursor = 'grabbing';
+            const y = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            startY = y - currentY;
+        }
+
+        function onDragMove(e) {
+            if (!isDragging) return;
+            e.preventDefault(); 
+            const y = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            currentY = y - startY;
+            const maxY = getShifterMaxY();
+            if (currentY < 0) currentY = 0;
+            if (currentY > maxY) currentY = maxY;
+            
+            shifterKnob.style.transform = `translateY(${currentY}px)`;
+            if (currentY > maxY * 0.85) {
+                isDragging = false; currentY = maxY;
+                shifterKnob.style.transform = `translateY(${currentY}px)`;
+                initiateSystem();
+            }
+        }
+
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            shifterKnob.style.cursor = 'grab';
+            const maxY = getShifterMaxY();
+            if (currentY <= maxY * 0.85) {
+                currentY = 0;
+                shifterKnob.style.transition = 'transform 0.4s cubic-bezier(0.68, -0.55, 0.26, 1.55)';
+                shifterKnob.style.transform = `translateY(0px)`;
+            }
+        }
+
+        shifterKnob.addEventListener('mousedown', onDragStart);
+        document.addEventListener('mousemove', onDragMove, {passive: false});
+        document.addEventListener('mouseup', onDragEnd);
+        shifterKnob.addEventListener('touchstart', onDragStart, {passive: false});
+        document.addEventListener('touchmove', onDragMove, {passive: false});
+        document.addEventListener('touchend', onDragEnd);
+
+
+        // ==========================================
+        // SIMULATOR LOGIC (MAIN APP)
+        // ==========================================
+        const state = {
+            adaBarang: false,
+            mesinMenyala: true, 
+            pintuTerbuka: false,
+            statusAlarm: 'AMAN',
+            sisaWaktu: 10
+        };
+
+        let intervalRef = null;
+
+        function mainkanSuaraBeep() {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function handleTimer() {
+            if (state.statusAlarm === 'BAHAYA' && state.sisaWaktu > 0) {
+                if (!intervalRef) {
+                    intervalRef = setInterval(() => {
+                        state.sisaWaktu--;
+                        mainkanSuaraBeep();
+                        if (state.sisaWaktu <= 0) {
+                            state.statusAlarm = 'TIMEOUT';
+                            clearInterval(intervalRef); intervalRef = null;
+                        }
+                        renderUI();
+                    }, 1000);
+                }
+            } else {
+                if (intervalRef) { clearInterval(intervalRef); intervalRef = null; }
+            }
+        }
+
+        function updateLogic() {
+            if (state.adaBarang && !state.mesinMenyala && state.pintuTerbuka) {
+                if (state.statusAlarm === 'AMAN' || state.statusAlarm === 'TIMEOUT') {
+                    state.statusAlarm = 'BAHAYA'; state.sisaWaktu = 10;
+                }
+            } else {
+                state.statusAlarm = 'AMAN'; state.sisaWaktu = 10;
+            }
+            handleTimer();
+            renderUI();
+        }
+
+        function togglePintu() { state.pintuTerbuka = !state.pintuTerbuka; updateLogic(); }
+        function toggleMesin() { state.mesinMenyala = !state.mesinMenyala; updateLogic(); }
+        function toggleBarang() { state.adaBarang = !state.adaBarang; updateLogic(); }
+
+        function renderUI() {
+            // 1. Center Console (Barang & Animasi Scanner)
+            const sensorRing = document.getElementById('sensor-ring');
+            const scanRing = document.getElementById('scan-ring');
+            if(state.adaBarang) {
+                sensorRing.className = "absolute inset-0 rounded-full border border-cyan-500 transition-all duration-500 shadow-[0_0_20px_rgba(6,182,212,0.6),inset_0_0_20px_rgba(6,182,212,0.3)] bg-cyan-950/40";
+                document.getElementById('botol-anim').className = "absolute bottom-4 md:bottom-5 transition-all duration-500 ease-bounce translate-y-0 opacity-100 scale-100 drop-shadow-[0_0_25px_rgba(34,211,238,0.6)] z-10 w-10 md:w-12 h-auto";
+                scanRing.style.opacity = '1';
+            } else {
+                sensorRing.className = "absolute inset-0 rounded-full border-2 border-transparent transition-all duration-500";
+                document.getElementById('botol-anim').className = "absolute bottom-4 md:bottom-5 transition-all duration-500 ease-bounce -translate-y-24 opacity-0 scale-50 z-10 w-10 md:w-12 h-auto";
+                scanRing.style.opacity = '0';
+            }
+            const bLabel = document.getElementById('barang-label');
+            bLabel.className = `mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border w-full text-center uppercase ${state.adaBarang ? 'neon-blue bg-cyan-950/30 text-cyan-400' : 'bg-[#050505] border-slate-800 text-slate-500'}`;
+            bLabel.innerText = `COMPARTMENT: ${state.adaBarang ? 'DETECTED' : 'EMPTY'}`;
+
+            // 2. Kunci Kontak (Rotasi 0 & 90 yang Presisi & Glowing)
+            if(state.mesinMenyala) {
+                document.getElementById('kunci-slot').style.transform = 'rotate(90deg)';
+                document.getElementById('lbl-ign-on').className = "absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-[10px] md:text-xs font-bold text-emerald-400 drop-shadow-[0_0_5px_currentColor] tracking-wider transition-colors duration-300";
+                document.getElementById('lbl-ign-off').className = "absolute top-2 md:top-3 left-1/2 -translate-x-1/2 text-[10px] md:text-xs font-bold text-slate-600 tracking-wider transition-colors duration-300";
+                document.getElementById('ign-glow').style.opacity = '1';
+                document.getElementById('kunci-indikator').setAttribute('fill', '#10b981');
+            } else {
+                document.getElementById('kunci-slot').style.transform = 'rotate(0deg)';
+                document.getElementById('lbl-ign-off').className = "absolute top-2 md:top-3 left-1/2 -translate-x-1/2 text-[10px] md:text-xs font-bold text-red-400 drop-shadow-[0_0_5px_currentColor] tracking-wider transition-colors duration-300";
+                document.getElementById('lbl-ign-on').className = "absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-[10px] md:text-xs font-bold text-slate-600 tracking-wider transition-colors duration-300";
+                document.getElementById('ign-glow').style.opacity = '0';
+                document.getElementById('kunci-indikator').setAttribute('fill', '#ef4444');
+            }
+            const mLabel = document.getElementById('mesin-label');
+            mLabel.className = `mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border w-full text-center uppercase ${state.mesinMenyala ? 'neon-emerald bg-emerald-950/30 text-emerald-400' : 'bg-[#050505] border-slate-800 text-slate-500'}`;
+            mLabel.innerText = `ENGINE: ${state.mesinMenyala ? 'ONLINE' : 'OFFLINE'}`;
+
+            // 3. Pintu Kabin (Animasi Laser Scanner & Kaca Bahaya)
+            document.getElementById('pintu-body').style.transform = state.pintuTerbuka ? 'rotateY(-65deg)' : 'rotateY(0deg)';
+            const pintuKaca = document.getElementById('pintu-kaca');
+            const doorScanner = document.getElementById('door-scanner');
+            const doorWarning = document.getElementById('door-warning');
+            
+            if(state.pintuTerbuka) {
+                pintuKaca.className = "w-[85%] h-20 md:h-28 bg-orange-950/20 mx-auto mt-2 rounded-lg rounded-tr-[2.5rem] border border-orange-500/30 shadow-[inset_0_0_15px_rgba(249,115,22,0.1)] flex items-center justify-center overflow-hidden relative transition-colors duration-500";
+                doorScanner.style.opacity = '0';
+                doorWarning.style.opacity = '1';
+            } else {
+                pintuKaca.className = "w-[85%] h-20 md:h-28 bg-emerald-950/20 mx-auto mt-2 rounded-lg rounded-tr-[2.5rem] border border-emerald-500/30 shadow-[inset_0_0_15px_rgba(16,185,129,0.1)] flex items-center justify-center overflow-hidden relative transition-colors duration-500";
+                doorScanner.style.opacity = '1';
+                doorWarning.style.opacity = '0';
+            }
+            
+            const pLabel = document.getElementById('pintu-label');
+            pLabel.className = `mt-8 px-2 md:px-5 py-3 rounded-xl text-[10px] md:text-xs font-bold tracking-[0.2em] transition-colors border w-full text-center uppercase ${state.pintuTerbuka ? 'neon-orange bg-orange-950/30 text-orange-400' : 'bg-[#050505] border-slate-800 text-slate-500'}`;
+            pLabel.innerText = `DOOR: ${state.pintuTerbuka ? 'OPENED' : 'SECURED'}`;
+
+            // 4. Panel Status & LED STROBE TERPISAH
+            const panelGlobal = document.getElementById('panel-global');
+            const panelPulse = document.getElementById('panel-pulse');
+            const iconContainer = document.getElementById('status-icon-container');
+            
+            const strobeModule = document.getElementById('strobe-module');
+            const ledFisik = document.getElementById('led-fisik');
+            const ledCore = document.getElementById('led-core');
+            const ledFlare = document.getElementById('led-flare');
+            const strobeText = document.getElementById('strobe-text');
+            
+            document.getElementById('icon-bahaya').classList.add('hidden');
+            document.getElementById('icon-timeout').classList.add('hidden');
+            document.getElementById('icon-aman').classList.add('hidden');
+
+            if (state.statusAlarm === 'BAHAYA') {
+                panelGlobal.className = 'flex-1 glass-panel p-5 md:p-8 rounded-3xl border-2 transition-all duration-500 flex flex-col lg:flex-row items-center justify-between relative overflow-hidden neon-red';
+                panelPulse.classList.remove('hidden');
+                iconContainer.className = 'p-4 md:p-5 rounded-2xl bg-red-950 border border-red-500/50 text-red-500 shadow-[0_0_25px_rgba(239,68,68,0.7)] animate-pulse relative';
+                document.getElementById('icon-bahaya').classList.remove('hidden');
+                
+                document.getElementById('status-title').className = 'font-orbitron text-3xl md:text-5xl font-black tracking-widest text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]';
+                document.getElementById('status-title').innerText = 'CRITICAL ALERT!';
+                document.getElementById('status-desc').className = 'text-white text-[11px] md:text-sm mt-2 tracking-[0.1em] uppercase font-bold bg-red-600/60 inline-block px-3 py-1 rounded-md border border-red-500';
+                document.getElementById('status-desc').innerText = 'ITEM DETECTED IN CABIN. PLEASE RETRIEVE IMMEDIATELY.';
+                
+                document.getElementById('timeout-box').classList.remove('hidden');
+                document.getElementById('timeout-box').classList.add('flex');
+                document.getElementById('sisa-waktu').innerText = state.sisaWaktu;
+                
+                // LED STROBE (Extreme Flare)
+                strobeModule.className = "glass-panel p-4 md:p-6 rounded-3xl border-2 border-red-800 flex flex-row md:flex-col items-center justify-center shadow-[inset_0_0_30px_rgba(239,68,68,0.2)] relative min-w-[140px] md:min-w-[180px] transition-all duration-500 gap-4 md:gap-0 bg-red-950/20";
+                ledFisik.className = "w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-red-500/80 bg-black shadow-[0_0_40px_rgba(239,68,68,1)] relative flex items-center justify-center transition-all duration-300 animate-pulse";
+                ledCore.className = "absolute inset-2.5 rounded-full bg-red-500 transition-colors shadow-[0_0_20px_#ef4444]";
+                ledFlare.className = "absolute w-[250%] h-[250%] rounded-full blur-[25px] bg-red-600 opacity-90 transition-opacity pointer-events-none";
+                strobeText.className = "text-[10px] md:text-xs text-red-400 font-orbitron font-bold tracking-[0.2em] transition-colors duration-300 text-center drop-shadow-[0_0_8px_currentColor] animate-pulse";
+            
+            } else if (state.statusAlarm === 'TIMEOUT') {
+                panelGlobal.className = 'flex-1 glass-panel p-5 md:p-8 rounded-3xl border-2 transition-all duration-500 flex flex-col lg:flex-row items-center justify-between relative overflow-hidden neon-orange';
+                panelPulse.classList.add('hidden');
+                iconContainer.className = 'p-4 md:p-5 rounded-2xl bg-orange-950 border border-orange-500/50 text-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.5)] relative';
+                document.getElementById('icon-timeout').classList.remove('hidden');
+                
+                document.getElementById('status-title').className = 'font-orbitron text-3xl md:text-5xl font-black tracking-widest text-orange-400 drop-shadow-[0_0_10px_currentColor]';
+                document.getElementById('status-title').innerText = 'SYSTEM MUTED';
+                document.getElementById('status-desc').className = 'text-neutral-200 text-[11px] md:text-sm mt-2 tracking-[0.1em] uppercase font-bold bg-orange-900/40 inline-block px-3 py-1 rounded-md border border-orange-500/30';
+                document.getElementById('status-desc').innerText = 'TIMEOUT REACHED. AUDIO SUSPENDED TO PRESERVE BATTERY.';
+                
+                document.getElementById('timeout-box').classList.add('hidden');
+                document.getElementById('timeout-box').classList.remove('flex');
+                
+                // LED STROBE (Standby Orange)
+                strobeModule.className = "glass-panel p-4 md:p-6 rounded-3xl border-2 border-orange-900/50 flex flex-row md:flex-col items-center justify-center shadow-[inset_0_0_20px_rgba(249,115,22,0.1)] relative min-w-[140px] md:min-w-[180px] transition-all duration-500 gap-4 md:gap-0 bg-orange-950/10";
+                ledFisik.className = "w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-orange-600/50 bg-[#050505] shadow-[0_0_20px_rgba(249,115,22,0.3)] relative flex items-center justify-center transition-all duration-300";
+                ledCore.className = "absolute inset-2.5 rounded-full bg-orange-600 transition-colors opacity-60";
+                ledFlare.className = "absolute w-[250%] h-[250%] rounded-full blur-[25px] bg-red-600 opacity-0 transition-opacity pointer-events-none";
+                strobeText.className = "text-[10px] md:text-xs text-orange-500 font-orbitron font-bold tracking-[0.2em] transition-colors duration-300 text-center";
+
+            } else { // AMAN
+                panelGlobal.className = 'flex-1 glass-panel p-5 md:p-8 rounded-3xl border-2 transition-all duration-500 flex flex-col lg:flex-row items-center justify-between relative overflow-hidden neon-emerald';
+                panelPulse.classList.add('hidden');
+                iconContainer.className = 'p-4 md:p-5 rounded-2xl bg-emerald-950 border border-emerald-500/50 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.4)] relative';
+                document.getElementById('icon-aman').classList.remove('hidden');
+                
+                document.getElementById('status-title').className = 'font-orbitron text-3xl md:text-5xl font-black tracking-widest text-emerald-400 drop-shadow-[0_0_15px_currentColor]';
+                document.getElementById('status-title').innerText = 'SYSTEM SECURE';
+                document.getElementById('status-desc').className = 'text-neutral-300 text-[11px] md:text-sm mt-2 tracking-[0.1em] uppercase font-bold bg-black/40 inline-block px-3 py-1 rounded-md border border-white/5';
+                document.getElementById('status-desc').innerText = 'STATUS NORMAL. NO ANOMALY DETECTED.';
+                
+                document.getElementById('timeout-box').classList.add('hidden');
+                document.getElementById('timeout-box').classList.remove('flex');
+                
+                // LED STROBE (Mati/Idle)
+                strobeModule.className = "glass-panel p-4 md:p-6 rounded-3xl border-2 border-slate-800 flex flex-row md:flex-col items-center justify-center shadow-inner relative min-w-[140px] md:min-w-[180px] transition-all duration-500 gap-4 md:gap-0";
+                ledFisik.className = "w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-slate-700 bg-[#050505] shadow-[inset_0_0_20px_rgba(0,0,0,1)] relative flex items-center justify-center transition-all duration-300";
+                ledCore.className = "absolute inset-2.5 rounded-full bg-slate-800 transition-colors";
+                ledFlare.className = "absolute w-[250%] h-[250%] rounded-full blur-[25px] bg-red-600 opacity-0 transition-opacity pointer-events-none";
+                strobeText.className = "text-[10px] md:text-xs text-slate-500 font-orbitron font-bold tracking-[0.2em] transition-colors duration-300 text-center";
+            }
+            
+            iconContainer.innerHTML += `
+                <div class="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-inherit"></div>
+                <div class="absolute -top-1 -right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-inherit"></div>
+                <div class="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-inherit"></div>
+                <div class="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-inherit"></div>
+            `;
+        }
+
+        renderUI();
+    </script>
+</body>
+</html>
